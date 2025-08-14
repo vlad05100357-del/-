@@ -1,0 +1,86 @@
+# Update the multi-bank HTML to include the third button for monobank
+html_updated = r"""<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Оплата Владові — вибір банку</title>
+  <style>
+    :root { --bg:#0f1115; --fg:#e9edf1; --card:#171a20; --border:#262a33; }
+    *{box-sizing:border-box}
+    body{margin:0; background:var(--bg); color:var(--fg);
+         font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:680px; margin:0 auto; padding:28px 20px}
+    h1{font-size:22px; margin:0 0 12px}
+    p.note{opacity:.9; margin:0 0 18px}
+    .grid{display:grid; grid-template-columns:1fr; gap:12px}
+    @media(min-width:560px){ .grid{grid-template-columns:1fr 1fr 1fr} }
+    a.btn{
+      display:flex; align-items:center; justify-content:center;
+      padding:16px 18px; border-radius:14px;
+      background:#1e7a3e; color:#fff; text-decoration:none;
+      border:1px solid #2b3040; box-shadow:0 6px 24px rgba(0,0,0,.25);
+      min-height:56px; text-align:center
+    }
+    a.btn.secondary{ background:#2a2f3b }
+    a.btn:active{ transform:translateY(1px) }
+    .card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px}
+    .label{font-size:13px; opacity:.9; margin:10px 0 4px}
+    .value{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:16px; word-break:break-word}
+    .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    button{flex:1; padding:10px 12px; border-radius:12px; border:1px solid #2b3040; background:#1c2029; color:var(--fg); cursor:pointer}
+    .muted{opacity:.75; font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Обери банк для оплати</h1>
+    <p class="note">Кнопки відкриють офіційні сторінки платежу.</p>
+
+    <div class="grid">
+      <a class="btn" href="https://www.privat24.ua/send/h9r3b" target="_blank" rel="noopener">Privat24</a>
+      <a class="btn" href="https://pay.a-bank.com.ua/card/abyECe6gq8wGg3sx" target="_blank" rel="noopener">a-bank</a>
+      <a class="btn" href="https://send.monobank.ua/7doVb2MKN3" target="_blank" rel="noopener">Monobank</a>
+    </div>
+
+    <div class="card">
+      <div class="muted">Або скопіюй реквізити IBAN і зроби переказ у своєму банку:</div>
+
+      <div class="label">IBAN #1</div>
+      <div class="value" id="iban1">UA783220010000026207313249464</div>
+      <div class="row"><button onclick="copyText('iban1')">Скопіювати</button></div>
+
+      <div class="label">IBAN #2</div>
+      <div class="value" id="iban2">UA323077700000026200118687551</div>
+      <div class="row"><button onclick="copyText('iban2')">Скопіювати</button></div>
+
+      <div class="label">IBAN #3</div>
+      <div class="value" id="iban3">UA703052990000026204737916404</div>
+      <div class="row"><button onclick="copyText('iban3')">Скопіювати</button></div>
+    </div>
+
+    <p class="muted" style="margin-top:10px">Порада: можна додати суму в URL цієї сторінки як <code>?sum=150</code>. Не всі банки підтримують автопідстановку суми через параметри, тому кнопки залишаю “чистими”.</p>
+  </div>
+
+  <script>
+    async function copyText(id){
+      const text = document.getElementById(id).textContent.trim();
+      try{ await navigator.clipboard.writeText(text); alert('Скопійовано ✅'); }
+      catch(e){
+        const ta = document.createElement('textarea'); ta.value=text; document.body.appendChild(ta);
+        ta.select(); document.execCommand('copy'); ta.remove(); alert('Скопійовано ✅');
+      }
+    }
+  </script>
+</body>
+</html>
+"""
+path_updated = '/mnt/data/pay_vlad_multi_all.html'
+with open(path_updated, 'w', encoding='utf-8') as f:
+    f.write(html_updated)
+
+# Generate QR for monobank
+qr3_path = '/mnt/data/qr_monobank.png'
+qrcode.make('https://send.monobank.ua/7doVb2MKN3').save(qr3_path)
+
+path_updated, qr3_path
